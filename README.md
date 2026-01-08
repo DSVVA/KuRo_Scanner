@@ -10,7 +10,11 @@
 - 目前仅支持鸣潮官服
 
 ## 使用说明
-[点击Releases](https://github.com/Theresa-0328/KuRo_Scanner/releases)选择最新版本下载解压后运行 KuRo_Scanner.exe
+[点击Releases](https://github.com/Theresa-0328/KuRo_Scanner/releases)选择最新版本下载解压
+
+[点击下载安装最新支持的Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe)，详细解释查看[Microsoft官方文档](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
+
+运行 KuRo_Scanner.exe
 
 点击菜单栏 **账号管理->添加账号**，添加你的账号。
 
@@ -31,5 +35,5 @@
 
 目前没有进行大量测试，如果有任何建议和问题欢迎提Issues。
 
-## 常见问题
-- 启动报错无法定位程序输入点。说明你没有安装最新的vc运行时库。[点击下载最新支持的Visual C++](https://aka.ms/vs/17/release/vc_redist.x64.exe)，详细解释查看[Microsoft官方文档](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist?view=msvc-170)。
+## 相关项目
+- [MHY_Scanner](https://github.com/Theresa-0328/MHY_Scanner) – MHY扫码器

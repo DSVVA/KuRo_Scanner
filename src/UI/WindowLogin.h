@@ -1,0 +1,98 @@
+﻿#pragma once
+
+#include <array>
+#include <iostream>
+#include <atomic>
+#include <string>
+#include <string_view>
+
+#include <opencv2/opencv.hpp>
+#include <QTabwidget>
+#include <QWidget>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QBoxLayout>
+#include <QLabel>
+#include <QThread>
+#include <QThreadPool>
+#include <QMessagebox>
+#include <QRegularExpression>
+#include <QRegularExpressionValidator>
+#include <QCheckBox>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QTimer>
+#include <QImage>
+#include <QMutex>
+
+#include "WindowGeeTest.h"
+
+class WindowLogin : public QWidget
+{
+    Q_OBJECT
+public:
+    WindowLogin(QWidget* parent = nullptr);
+    ~WindowLogin();
+    Q_DISABLE_COPY(WindowLogin)
+
+Q_SIGNALS:
+    void showMessagebox(const QString& Message);
+    void showWindowGeeTest(const bool show);
+    void AddUserInfo(const std::string& name, const std::string token, const std::string uid, const std::string mobile);
+    void QrcodeLoginResult(bool result);
+    void StartQRCodeTimer();
+    void ButtonEnabled(bool enabled);
+
+private Q_SLOTS:
+
+protected:
+    void closeEvent(QCloseEvent* event) override;
+
+private:
+    WindowGeeTest m_WindowGeeTest{ this };
+    std::array<QWidget*, 3> tabs{};
+    static constexpr std::array<const std::string_view, 3> tabsName{ "短信登录", "扫码登录", "Cookie登录" };
+    QTabWidget* tabWidget{};
+    QHBoxLayout* MainHLayout{};
+
+    void InitTabs0();
+    QVBoxLayout* Tab0MainVLayout{};
+    QLabel* AreaCodeLabel{};
+    QLineEdit* phoneNumberLineEdit{};
+    QPushButton* pbtSend{};
+    QHBoxLayout* Tab0HLayout0{};
+    QLineEdit* verifyCodeLineEdit{};
+    QHBoxLayout* Tab0HLayout1{};
+    QPushButton* Tab0pbtConfirm{};
+    QPushButton* Tab0pbtCancel{};
+    QHBoxLayout* Tab0HLayout2{};
+    QTimer* Tabs0Timer;
+    int remainingSeconds{};
+
+    void InitTabs1();
+    QVBoxLayout* Tab1MainVLayout{};
+    QPushButton* UpdateQrcodeButton{};
+    QImage QRCodeQImage{ 305, 305, QImage::Format_Indexed8 };
+    cv::Mat QrcodeMat{};
+    inline static QThreadPool QrcodePool{};
+    QLabel* QRCodelabel{};
+    QLabel* Prompt{};
+    QTimer* QrcodeTimer;
+    std::string ticket;
+    std::atomic_bool AllowDrawQRCode{};
+
+    void InitTabs2();
+    QVBoxLayout* Tab2MainVLayout{};
+    QLineEdit* lineEditCookie{};
+    QPushButton* pBtofficialLogin{};
+    QPushButton* pBtofficialreject{};
+    QHBoxLayout* Tab2ButtonHLayout{};
+
+    void Initconnect();
+    void CreateLoginCaptcha();
+
+    void StartQRCodeLogin();
+    void CheckQRCodeLoginState();
+
+    std::string phoneNumber{};
+};

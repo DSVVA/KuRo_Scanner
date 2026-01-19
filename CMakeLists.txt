@@ -1,5 +1,7 @@
 ﻿cmake_minimum_required(VERSION 3.26)
-project(KuRo_Scanner LANGUAGES CXX)
+project(KuRo_Scanner
+    VERSION 1.0.0
+    LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -12,14 +14,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
-set(MAJOR_VERSION 1)
-set(MINOR_VERSION 0)
-set(MICRO_VERSION 0)
+add_definitions(-DPROJECT_VERSION_STR="${PROJECT_VERSION}")
 
-set(_VERSION_ "v${MAJOR_VERSION}.${MINOR_VERSION}.${MICRO_VERSION}")
-add_definitions(-DSCAN_VER="${_VERSION_}")
-
-option(USE_OPENSSL_P "OPENSSL" ON)
 option(DEV "DEV" OFF)
 
 if(MSVC)
@@ -31,27 +27,25 @@ if(MSVC)
     endif()
 endif()
 
+include(FetchContent)
+
 find_program(NUGET_EXE NAMES nuget PATHS ${CMAKE_CURRENT_SOURCE_DIR})
 if(NOT NUGET_EXE)
     message("NUGET.EXE not found.")
     message(FATAL_ERROR "Please install this executable, and run CMake again.")
 endif()
-
 execute_process(COMMAND ${NUGET_EXE} install "Microsoft.Web.WebView2"-ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages)
 execute_process(COMMAND ${NUGET_EXE} install "Microsoft.Windows.ImplementationLibrary" -ExcludeVersion -OutputDirectory ${CMAKE_BINARY_DIR}/packages) 
-
 include_directories(${CMAKE_BINARY_DIR}/packages/Microsoft.Web.WebView2/build/native/include)
 link_directories(${CMAKE_BINARY_DIR}/packages/Microsoft.Web.WebView2//build/native/x64)
 include_directories(${CMAKE_BINARY_DIR}/packages/Microsoft.Windows.ImplementationLibrary/include)
 
-include_directories(./3rdparty/NlohmannJson/include)
+set(OPENSSL_USE_STATIC_LIBS TRUE)
+find_package(OpenSSL REQUIRED)
 
 #opencv
 include_directories(./3rdparty/opencv/include)
 link_directories(./3rdparty/opencv/staticlib)
-
-#boost
-include_directories(./3rdparty/boost)
 
 #ffmpeg
 include_directories(./3rdparty/ffmpeg/include)
@@ -63,37 +57,33 @@ include_directories(./3rdparty/cpp-httplib)
 include_directories(./3rdparty/abogus_cpp)
 link_directories(./3rdparty/abogus_cpp)
 
-include(FetchContent)
 set(CPR_CURL_USE_LIBPSL OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(CPR_FORCE_OPENSSL_BACKEND OFF CACHE BOOL "" FORCE)
-set(CPR_FORCE_WINSSL_BACKEND ON CACHE BOOL "" FORCE)
 FetchContent_Declare(cpr
     GIT_REPOSITORY https://github.com/libcpr/cpr.git
     GIT_TAG 1.14.1
 )
 FetchContent_MakeAvailable(cpr)
 
-#OpenSSL
-if(USE_OPENSSL_P)
-    include_directories(D:/Dev/OpenSSL-Win64/include)
-    link_directories(D:/Dev/OpenSSL-Win64/lib)
-    add_definitions(-DUSE_OPENSSL_P)
-endif()
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.12.0
+)
+FetchContent_MakeAvailable(nlohmann_json)
 
 #QT
 find_package(Qt6 COMPONENTS Widgets REQUIRED)
 
 #QR-Code-generator
 include_directories(./3rdparty/QR-Code-generator/cpp)
-add_library(QR_Code_generator STATIC 3rdparty/QR-Code-generator/cpp/qrcodegen.cpp)
+add_library(QR_Code_generator STATIC ./3rdparty/QR-Code-generator/cpp/qrcodegen.cpp)
 
 if(NOT DEV)
     add_definitions(-DTESTSPEED)
     add_definitions(-DSHOW)
 endif()
 
-include_directories(src/TrrJson)
 include_directories(src/Core)
 
 add_subdirectory(src/UI)
@@ -104,8 +94,6 @@ if(NOT DEV)
     set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
 	include(Note/set_dev_test.cmake OPTIONAL)
 endif()
-#target_compile_definitions
-
 
 set(FFMPEG_LIBRARIES)
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -134,7 +122,7 @@ endif()
 
 set(PROJECT_LIBRARIES
     libScanCore
-	"lib_abogus$<$<CONFIG:Debug>:d>"
+	"abogus$<$<CONFIG:Debug>:d>"
 
     # windows
     Ws2_32
@@ -171,17 +159,13 @@ set(PROJECT_LIBRARIES
     WebView2LoaderStatic
 )
 
-if(USE_OPENSSL_P)
-    target_link_libraries(libScanCore PUBLIC 
-        # OpenSSL
-        libssl_static
-        libcrypto_static)
-endif()
-
-target_link_libraries(libScanCore PUBLIC cpr::cpr)
+target_link_libraries(libScanCore PUBLIC 
+	cpr::cpr
+	OpenSSL::Crypto
+	nlohmann_json::nlohmann_json)
 target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_LIBRARIES})
 
-set(Install_Directory "${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}_${_VERSION_}")
+set(Install_Directory "${CMAKE_INSTALL_PREFIX}/${PROJECT_NAME}_${PROJECT_VERSION}")
 
 install(TARGETS ${PROJECT_NAME}
     RUNTIME DESTINATION ${Install_Directory}
@@ -220,7 +204,7 @@ install(
 
 install(
     DIRECTORY
-    src/ScanModel
+    ScanModel
     DESTINATION
     ${Install_Directory}
 )

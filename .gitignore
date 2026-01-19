@@ -368,5 +368,5 @@ FodyWeavers.xsd
 /nuget.exe
 /CMakePresets.json
 /CMakeUserPresets.json
-/src/account.json
-/src/config.ini
+/config.ini
+/account.json

@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <memory>
+#include <thread>
 
 #include <httplib.h>
 #include <Windows.h>
@@ -40,4 +41,5 @@ private:
     wil::com_ptr<ICoreWebView2Environment> webViewEnv;
     std::unique_ptr<httplib::Server> server;
     int port{};
+    std::thread serverThread;
 };

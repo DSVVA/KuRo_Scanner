@@ -5,8 +5,8 @@ WindowAbout::WindowAbout(QWidget* parent) :
 {
     setFixedSize(400, 200);
     QVBoxLayout* layout = new QVBoxLayout(this);
-    QLabel* label = new QLabel("KuRo_Sacn \n\n"
-                               "版本" SCAN_VER +
+    QLabel* label = new QLabel("KuRo_Sacnner \n\n"
+                               "Version: " PROJECT_VERSION_STR +
                                    QString("\nQt Version: ") + QT_VERSION_STR,
                                this);
     layout->addWidget(label);

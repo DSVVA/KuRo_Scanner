@@ -4,8 +4,6 @@
 #include <ranges>
 
 #include <Windows.h>
-
-#include <Base64.hpp>
 #include <QThread>
 #include <nlohmann/json.hpp>
 

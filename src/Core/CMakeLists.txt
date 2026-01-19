@@ -1,7 +1,6 @@
 ﻿cmake_minimum_required(VERSION 3.26)
 
 add_library(libScanCore STATIC 
-    "CryptoKit.cpp"
     "LiveStreamLink.cpp"
     "QRScanner.cpp"
     "ScreenScan.cpp"

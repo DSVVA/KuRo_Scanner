@@ -58,6 +58,8 @@ void WindowGeeTest::closeEvent(QCloseEvent* event)
     {
         webViewController->Close();
     }
+    server->stop();
+    serverThread.join();
 }
 
 void WindowGeeTest::InitGT4()
@@ -105,10 +107,9 @@ void WindowGeeTest::InitGT4()
         res.set_content(indexHtml, "text/html; charset=utf-8");
     });
 
-    //后面再把回收写了
-    std::thread([this]() {
+    serverThread = std::thread([this]() {
         server->listen("127.0.0.1", port);
-    }).detach();
+    });
 }
 
 void WindowGeeTest::showEvent(QShowEvent* event)

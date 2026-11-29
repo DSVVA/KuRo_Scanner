@@ -60,23 +60,29 @@ void QRCodeForScreen::LoginOfficial()
 #endif
         threadPool.tryStart([&, img = std::move(img)]() {
             thread_local QRScanner qrScanners;
-            std::string str;
-            qrScanners.decodeSingle(img, str);
-            if (gametype = GetQrCodeGameType(str); gametype == GameType::UNKNOW)
-            {
+            std::vector<std::string> codes;
+            qrScanners.decodeMultiple(img, codes);
+
+            if (codes.empty())
                 return;
-            }
-            if (qrCode == str)
+
+            for (const auto& str : codes)
             {
-                return;
-            }
-            if (mtx.try_lock())
-            {
+                if (gametype = GetQrCodeGameType(str); gametype == GameType::UNKNOW)
+                    continue;
+
+                if (qrCode == str)
+                    continue;
+
+                if (!mtx.try_lock())
+                    return;
+
                 if (!m_stop.load())
                 {
                     mtx.unlock();
                     return;
                 }
+
                 if (LoginGameByQrCode(str, gameToken, gametype))
                 {
                     qrCode = str;
@@ -88,12 +94,16 @@ void QRCodeForScreen::LoginOfficial()
                     {
                         Q_EMIT loginConfirm(gametype, true);
                     }
+                    stop();
+                    mtx.unlock();
+                    return;
                 }
                 else
                 {
-                    Q_EMIT loginResults(ScanRet::FAILURE_1, true);
+                    // 這個碼失敗，繼續試下一個，不 stop
+                    // 如果需要提示失敗可以在這裡 emit
+                    // Q_EMIT loginResults(ScanRet::FAILURE_1, true);
                 }
-                stop();
                 mtx.unlock();
             }
         });

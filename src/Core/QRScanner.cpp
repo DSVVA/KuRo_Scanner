@@ -22,7 +22,7 @@ void QRScanner::decodeSingle(const cv::Mat& img, std::string& qrCode)
     auto startTime = std::chrono::high_resolution_clock::now();
 #endif
     const std::vector<std::string>& strDecoded = detector->detectAndDecode(img);
-    if (strDecoded.size() > 0)
+    if (!strDecoded.empty())
     {
         qrCode = strDecoded[0];
     }
@@ -33,14 +33,7 @@ void QRScanner::decodeSingle(const cv::Mat& img, std::string& qrCode)
 #endif
 }
 
-void QRScanner::decodeMultiple(const cv::Mat& img, std::string& qrCode)
+void QRScanner::decodeMultiple(const cv::Mat& img, std::vector<std::string>& qrCodes)
 {
-    const std::vector<std::string>& strDecoded = detector->detectAndDecode(img);
-    for (int i = 0; i < strDecoded.size(); i++)
-    {
-        qrCode = strDecoded[i];
-#ifdef _DEBUG
-        std::cout << "decode:" << qrCode << std::endl;
-#endif // DEBUG
-    }
+    qrCodes = detector->detectAndDecode(img);
 }
